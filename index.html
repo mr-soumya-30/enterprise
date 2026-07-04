@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Asset Management System & Ledger Core</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="text-slate-900 min-h-screen antialiased flex flex-col justify-between">
+
+    <header id="global-app-header" class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="h-9 w-9 bg-slate-900 rounded-xl flex items-center justify-center text-white text-sm font-bold shadow-md shadow-slate-900/10">
+                    <i class="fa-solid fa-server"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-sm tracking-tight text-slate-900 uppercase">Enterprise Ledger Console</h1>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span> SQL/IndexedDB Pipeline Secure
+                    </p>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-1 text-xs font-semibold text-slate-600">
+                <button onclick="navigateRoute('dashboard')" class="nav-link-btn px-4 py-2 rounded-xl transition flex items-center gap-2 hover:bg-slate-50" data-route="dashboard">
+                    <i class="fa-solid fa-chart-pie text-slate-400"></i> Analytics Desk
+                </button>
+                <button onclick="navigateRoute('entry')" class="nav-link-btn px-4 py-2 rounded-xl transition flex items-center gap-2 hover:bg-slate-50" data-route="entry">
+                    <i class="fa-solid fa-folder-plus text-slate-400"></i> Intake Protocol
+                </button>
+                <button onclick="navigateRoute('ledger')" class="nav-link-btn px-4 py-2 rounded-xl transition flex items-center gap-2 hover:bg-slate-50" data-route="ledger">
+                    <i class="fa-solid fa-table-list text-slate-400"></i> Database Grid View
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex flex-col text-right">
+                    <span id="session-username-display" class="text-xs font-bold text-slate-800">admin@enterprise.local</span>
+                    <span class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Root Authority</span>
+                </div>
+                <button onclick="triggerLogoutSequence()" class="h-9 w-9 border border-slate-200 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:border-rose-100 hover:bg-rose-50/50 transition-all duration-200" title="Terminate Session">
+                    <i class="fa-solid fa-power-off text-xs"></i>
+                </button>
+                <button onclick="toggleMobileMenuDrawer()" class="md:hidden h-9 w-9 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-bars text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu-drawer" class="hidden md:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-1 shadow-inner">
+            <button onclick="navigateRoute('dashboard'); toggleMobileMenuDrawer();" class="w-full text-left px-4 py-3 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
+                <i class="fa-solid fa-chart-pie text-slate-400 w-4"></i> Analytics Desk
+            </button>
+            <button onclick="navigateRoute('entry'); toggleMobileMenuDrawer();" class="w-full text-left px-4 py-3 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
+                <i class="fa-solid fa-folder-plus text-slate-400 w-4"></i> Intake Protocol
+            </button>
+            <button onclick="navigateRoute('ledger'); toggleMobileMenuDrawer();" class="w-full text-left px-4 py-3 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-3">
+                <i class="fa-solid fa-table-list text-slate-400 w-4"></i> Database Grid View
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <section id="view-login" class="view-frame active-view max-w-md mx-auto my-12 sm:my-20">
+            <div class="bg-white border border-slate-200 rounded-3xl p-8 shadow-xl shadow-slate-200/50 relative">
+                <div class="absolute -top-6 left-1/2 -translate-x-1/2 h-12 w-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white text-base shadow-lg shadow-slate-900/20">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+
+                <div class="text-center mt-6 mb-8">
+                    <h2 class="text-xl font-black tracking-tight text-slate-900">System Gateway Login</h2>
+                    <p class="text-xs text-slate-400 mt-1.5 max-w-xs mx-auto leading-relaxed">Enter security credentials below to configure active browser sandbox runtime database environments.</p>
+                </div>
+
+                <form id="auth-gate-form" onsubmit="processAuthenticationSequence(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Operator Identifier (Email)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"><i class="fa-regular fa-envelope"></i></span>
+                            <input type="email" id="login-email" required value="admin@enterprise.local" placeholder="username@domain.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/10 focus:border-slate-900 transition font-medium">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">Gateway Access Cipher (Password)</label>
+                            <span class="text-[9px] font-bold text-slate-400 hover:text-slate-600 cursor-pointer transition">Reset Cipher?</span>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"><i class="fa-solid fa-key"></i></span>
+                            <input type="password" id="login-password" required value="password123" placeholder="••••••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/10 focus:border-slate-900 transition font-medium">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="checkbox" id="auth-remember-token" checked class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500/20 accent-slate-900">
+                        <label for="auth-remember-token" class="text-xs text-slate-500 select-none font-medium">Persist active token state variables</label>
+                    </div>
+
+                    <div id="auth-error-feedback" class="bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold rounded-xl px-4 py-3 hidden items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                        <span id="auth-error-msg-target">Invalid session parameters. Verify logs.</span>
+                    </div>
+
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs tracking-wider uppercase py-3.5 rounded-xl transition-all duration-200 shadow-md mt-4 flex items-center justify-center gap-2">
+                        Initialize Core Session <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">System Architecture Framework Profile</span>
+                    <div class="flex items-center justify-center gap-4 mt-3 text-xs font-semibold text-slate-500">
+                        <span><i class="fa-brands fa-html5 text-orange-500 text-sm"></i> HTML5 SPA</span>
+                        <span><i class="fa-brands fa-css3-alt text-blue-500 text-sm"></i> Tailwind v3</span>
+                        <span><i class="fa-solid fa-database text-amber-500 text-xs"></i> IndexedDB</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="view-dashboard" class="view-frame space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 p-6 rounded-2xl shadow-sm">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">System Operational Workspace Overview</h2>
+                    <p class="text-xs text-slate-400 mt-1">Real-time compilation analytical parsing matrices extracted from localized browser architecture environments.</p>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <button onclick="navigateRoute('entry')" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs tracking-wide uppercase px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus text-[10px]"></i> Launch Intake Form
+                    </button>
+                    <button onclick="purgeEntireDatabaseStorage()" class="bg-white hover:bg-rose-50 border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-100 px-3 py-2.5 rounded-xl text-xs font-semibold transition" title="Wipe Central System Storage">
+                        <i class="fa-solid fa-trash-can"></i> Flush DB
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm relative overflow-hidden">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Line Item Types</span>
+                    <p id="dash-unique-items" class="text-3xl font-black text-slate-900 mt-2">0</p>
+                    <span class="text-[10px] font-bold text-slate-400 mt-1 block">Total unique SKU variations</span>
+                    <i class="fa-solid fa-tags absolute right-6 bottom-6 text-slate-100 text-3xl pointer-events-none"></i>
+                </div>
+
+                <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm relative overflow-hidden">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Gross Aggregate Amount</span>
+                    <p id="dash-total-amount" class="text-3xl font-black text-slate-900 mt-2">0</p>
+                    <span class="text-[10px] font-bold text-slate-400 mt-1 block">Cumulative units in storage</span>
+                    <i class="fa-solid fa-boxes-stacked absolute right-6 bottom-6 text-slate-100 text-3xl pointer-events-none"></i>
+                </div>
+
+                <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm border-l-4 border-l-indigo-600 relative overflow-hidden">
+                    <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block">Combined Ledger Valuation</span>
+                    <p id="dash-grand-total" class="text-3xl font-black text-slate-900 mt-2">₹0.00</p>
+                    <span class="text-[10px] font-bold text-indigo-400 mt-1 block">Complete pipeline capital cost</span>
+                    <i class="fa-solid fa-wallet absolute right-6 bottom-6 text-indigo-50/50 text-3xl pointer-events-none"></i>
+                </div>
+
+                <div class="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm border-l-4 border-l-emerald-600 relative overflow-hidden">
+                    <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">Acquired Value Asset Target</span>
+                    <p id="dash-acquired-total" class="text-3xl font-black text-slate-900 mt-2">₹0.00</p>
+                    <span id="dash-acquired-percent" class="text-[10px] font-bold text-emerald-500 mt-1 block">0% of total requirements met</span>
+                    <i class="fa-solid fa-circle-check absolute right-6 bottom-6 text-emerald-50/50 text-3xl pointer-events-none"></i>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                    <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase pb-2 border-b border-slate-100">Valuation Limit Parameters</h3>
+                    
+                    <div class="p-4 bg-rose-50/50 border border-rose-100 rounded-xl flex items-center justify-between">
+                        <div class="truncate max-w-[70%]">
+                            <span class="text-[9px] uppercase font-bold text-rose-500 tracking-wider block">Zenith Peak Item Record</span>
+                            <p id="dash-high-name" class="font-bold text-slate-800 text-sm truncate mt-0.5">N/A</p>
+                        </div>
+                        <span id="dash-high-val" class="text-xs font-black text-rose-600 flex-shrink-0">₹0.00</span>
+                    </div>
+
+                    <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl flex items-center justify-between">
+                        <div class="truncate max-w-[70%]">
+                            <span class="text-[9px] uppercase font-bold text-emerald-500 tracking-wider block">Floor Minimal Item Record</span>
+                            <p id="dash-low-name" class="font-bold text-slate-800 text-sm truncate mt-0.5">N/A</p>
+                        </div>
+                        <span id="dash-low-val" class="text-xs font-black text-emerald-600 flex-shrink-0">₹0.00</span>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider block">Average Record Price</span>
+                            <p id="dash-avg-val" class="font-bold text-slate-800 text-sm mt-0.5">₹0.00</p>
+                        </div>
+                        <i class="fa-solid fa-chart-line text-slate-300 text-sm"></i>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-black text-slate-400 tracking-wider uppercase pb-3 border-b border-slate-100">Functional Domain Distribution Metrics</h3>
+                        <div id="category-distribution-container" class="mt-4 space-y-3">
+                            </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 font-semibold mt-4 pt-2 border-t border-slate-100 tracking-wide"><i class="fa-solid fa-circle-info mr-1"></i> System dynamic category allocation calculation logic auto-updates on database write changes.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="view-entry" class="view-frame max-w-xl mx-auto">
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-md">
+                <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+                    <div class="h-8 w-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-700 text-xs">
+                        <i class="fa-solid fa-folder-plus"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-black text-base text-slate-900 tracking-tight">Data Assimilation Terminal Module</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Append new validated variable fields directly to target systemic datastores.</p>
+                    </div>
+                </div>
+
+                <form id="view-entry-form" onsubmit="processFormSubmissionHandler(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Item Name Designation *</label>
+                        <input type="text" id="input-item-name" required placeholder="e.g., Enterprise Blade Infrastructure Core" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/10 focus:border-slate-900 transition font-medium">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Item Price (Unit Value) *</label>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">₹</span>
+                                <input type="number" id="input-item-price" required min="0.01" step="0.01" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/10 focus:border-slate-900 transition font-medium">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Item Amount (Quantity Capacity) *</label>
+                            <input type="number" id="input-item-qty" required min="1" value="1" placeholder="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/10 focus:border-slate-900 transition font-medium">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Domain Allocation Domain Classification *</label>
+                        <select id="input-item-category" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/10 focus:border-slate-900 transition text-slate-600 font-semibold">
+                            <option value="Electronics Pipeline">Electronics Pipeline</option>
+                            <option value="Fashion & Apparel">Fashion & Apparel</option>
+                            <option value="Home Asset Reserves">Home Asset Reserves</option>
+                            <option value="Logistics & Travel">Logistics & Travel</option>
+                            <option value="Unassigned Contingency">Unassigned Contingency</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-1.5">Asset Technical Description / Notes (Optional)</label>
+                        <textarea id="input-item-notes" rows="3" placeholder="Append structural data notations, parameters, or specifications here..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500/10 focus:border-slate-900 transition font-medium resize-none"></textarea>
+                    </div>
+
+                    <div id="entry-success-alert" class="bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl px-4 py-3.5 hidden items-center gap-2.5 smooth-fade">
+                        <i class="fa-solid fa-circle-check text-base"></i>
+                        <span>Record verified and successfully written into database transaction registry.</span>
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-2">
+                        <button type="button" onclick="navigateRoute('dashboard')" class="flex-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs tracking-wider uppercase py-3.5 rounded-xl transition">
+                            Abort Operations
+                        </button>
+                        <button type="submit" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs tracking-wider uppercase py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-database text-[10px]"></i> Commit Data Node
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+
+        <section id="view-ledger" class="view-frame space-y-4">
+            <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="relative w-full md:w-72">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" id="filter-search-query" oninput="executeLedgerDataPipelineMapping()" placeholder="Query item parameters..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500/10 focus:border-slate-900 transition font-medium">
+                </div>
+
+                <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+                    <select id="filter-domain-category" onchange="executeLedgerDataPipelineMapping()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 focus:outline-none focus:border-slate-900">
+                        <option value="ALL">All Domain Fields</option>
+                        <option value="Electronics Pipeline">Electronics Pipeline</option>
+                        <option value="Fashion & Apparel">Fashion & Apparel</option>
+                        <option value="Home Asset Reserves">Home Asset Reserves</option>
+                        <option value="Logistics & Travel">Logistics & Travel</option>
+                        <option value="Unassigned Contingency">Unassigned Contingency</option>
+                    </select>
+
+                    <select id="filter-sort-order" onchange="executeLedgerDataPipelineMapping()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 focus:outline-none focus:border-slate-900">
+                        <option value="NEWEST">Chronological: Newest First</option>
+                        <option value="OLDEST">Chronological: Oldest First</option>
+                        <option value="PRICE_DESC">Valuation: Highest First</option>
+                        <option value="PRICE_ASC">Valuation: Lowest First</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="ledger-empty-screen-state" class="bg-white border border-slate-200 border-dashed rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[360px] transition duration-300">
+                <div class="h-12 w-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 text-base mb-3.5 shadow-sm">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                </div>
+                <h4 class="text-sm font-bold text-slate-700">Central Repository Pipeline Query Null</h4>
+                <p class="text-xs text-slate-400 max-w-sm mt-1.5 leading-relaxed">No matching variable structures found inside IndexedDB storage nodes. Register an asset entry or adjust active filter queries.</p>
+            </div>
+
+            <div id="master-ledger-rendering-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                </div>
+        </section>
+
+    </main>
+
+    <footer id="global-analytical-footer" class="bg-white border-t border-slate-200 sticky bottom-0 left-0 w-full z-40 shadow-2xl hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 text-center">
+            <div class="border-r border-slate-100 last:border-0">
+                <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Line SKU Units</span>
+                <p id="global-stat-count" class="text-base font-black text-slate-900 mt-0.5">0</p>
+            </div>
+            <div class="border-r border-slate-100 last:border-0 hidden sm:block">
+                <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Gross Capacity Volume</span>
+                <p id="global-stat-qty" class="text-base font-black text-slate-900 mt-0.5">0</p>
+            </div>
+            <div class="border-r border-slate-100 last:border-0">
+                <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Grand Matrix Valuation</span>
+                <p id="global-stat-total" class="text-base font-black text-indigo-600 mt-0.5">₹0.00</p>
+            </div>
+            <div class="border-r border-slate-100 last:border-0">
+                <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Zenith Peak Profile</span>
+                <p id="global-stat-highest" class="text-[11px] font-bold text-rose-600 mt-1 truncate px-1">N/A</p>
+            </div>
+            <div class="border-r border-slate-100 last:border-0 hidden md:block">
+                <span class="text-[9px] text-slate-400 font-bold uppercase tracking-wider block">Floor Low Profile</span>
+                <p id="global-stat-lowest" class="text-[11px] font-bold text-emerald-600 mt-1 truncate px-1">N/A</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>st

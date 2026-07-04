@@ -1,0 +1,49 @@
+/* Core Structural and Frame Transitions Definitions */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8fafc;
+    overflow-x: hidden;
+}
+
+/* Custom Router SPA Page Sliding Animations UI Elements */
+.view-frame {
+    display: none;
+    opacity: 0;
+    transform: scale(0.99) translateY(4px);
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.view-frame.active-view {
+    display: block;
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+/* Smooth Asset Appending Card Keyframe Effects Animation Module */
+.smooth-fade {
+    animation: smoothFadeIn 0.35s ease-out forwards;
+}
+
+@keyframes smoothFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom Scrollbars System Configuration Overrides */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
